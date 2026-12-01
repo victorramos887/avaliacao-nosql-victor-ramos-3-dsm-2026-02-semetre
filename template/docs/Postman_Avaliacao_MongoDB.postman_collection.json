@@ -1,0 +1,126 @@
+{
+  "info": {
+    "name": "Avaliação MongoDB DSM - Victor Ramos",
+    "description": "Coleção de testes da API de catálogo. Execute na ordem: Health, Criar produto, Consultar por ID, Atualizar, Relatório, Excluir/Desativar.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "productId", "value": "6b0e0d826c7129b5b96c43ff" },
+    { "key": "categoriaId", "value": "6b0e0d67269a0593e3de3a04" }
+  ],
+  "item": [
+    {
+      "name": "01 - Health",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "02 - Criar produto",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  pm.collectionVariables.set('productId', pm.response.json()._id);",
+              "}"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Monitor 24 Avaliação\",\n  \"descricao\": \"Monitor Full HD para evidência\",\n  \"preco\": 899.90,\n  \"estoque\": 10,\n  \"ativo\": true,\n  \"categoriaId\": \"{{categoriaId}}\",\n  \"tags\": [\"monitor\", \"fullhd\"]\n}"
+        },
+        "url": "{{baseUrl}}/api/products"
+      }
+    },
+    {
+      "name": "03 - Consultar por ID",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products/{{productId}}" }
+    },
+    {
+      "name": "04 - Atualizar preço e estoque",
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"preco\": 950,\n  \"estoqueDelta\": -2,\n  \"descricao\": \"Monitor atualizado\"\n}"
+        },
+        "url": "{{baseUrl}}/api/products/{{productId}}"
+      }
+    },
+    {
+      "name": "05 - Excluir/Desativar",
+      "request": { "method": "DELETE", "url": "{{baseUrl}}/api/products/{{productId}}" }
+    },
+    {
+      "name": "06 - Listar com paginação",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?page=1&limit=5" }
+    },
+    {
+      "name": "07 - Filtrar ativo=true",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?ativo=true" }
+    },
+    {
+      "name": "08 - Filtrar estoqueMax=10",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?estoqueMax=10" }
+    },
+    {
+      "name": "09 - Filtrar faixa de preço",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?precoMin=100&precoMax=500" }
+    },
+    {
+      "name": "10 - Buscar termo=usb",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?termo=usb" }
+    },
+    {
+      "name": "11 - Filtro lógico AND",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?ativo=true&precoMin=100" }
+    },
+    {
+      "name": "12 - Filtro lógico OR",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?ativo=true&precoMin=100&modo=ou" }
+    },
+    {
+      "name": "13 - Filtrar com descrição ($exists)",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?somenteComDescricao=true" }
+    },
+    {
+      "name": "14 - Limite máximo 50",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?limit=100" }
+    },
+    {
+      "name": "15 - Relatório por categoria",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/reports/stock-by-category" }
+    },
+    {
+      "name": "16 - Erro: ID inválido",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products/abc" }
+    },
+    {
+      "name": "17 - Erro: ID inexistente",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products/000000000000000000000000" }
+    },
+    {
+      "name": "18 - Erro: filtro não permitido",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/products?$where=1" }
+    },
+    {
+      "name": "19 - Erro: preço negativo",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nome\": \"Produto Inválido\",\n  \"preco\": -1,\n  \"estoque\": 1,\n  \"categoriaId\": \"{{categoriaId}}\"\n}"
+        },
+        "url": "{{baseUrl}}/api/products"
+      }
+    }
+  ]
+}
